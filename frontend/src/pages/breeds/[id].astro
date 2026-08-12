@@ -1,0 +1,62 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { fetchBreed } from '../../lib/api';
+
+const { id } = Astro.params;
+
+if (!id) {
+  return Astro.redirect('/404');
+}
+
+const breed = await fetchBreed(id);
+
+if (!breed) {
+  return new Response(null, { status: 404, statusText: 'Not Found' });
+}
+---
+
+<Layout title={breed.name}>
+  <a class="back" href="/">&larr; К каталогу</a>
+  <article class="breed">
+    <img src={breed.photoUrl} alt={breed.name} />
+    <div class="info">
+      <h1>{breed.name}</h1>
+      <p class="origin">Страна происхождения: {breed.originCountry}</p>
+
+      <h2>Описание</h2>
+      <p>{breed.description}</p>
+
+      <h2>Характеристики</h2>
+      <p>{breed.characteristics}</p>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .back {
+    display: inline-block;
+    margin-bottom: 1rem;
+    text-decoration: none;
+    color: #6b5c4c;
+  }
+  .breed {
+    display: grid;
+    grid-template-columns: minmax(0, 360px) 1fr;
+    gap: 2rem;
+  }
+  .breed img {
+    width: 100%;
+    border-radius: 10px;
+    object-fit: cover;
+    aspect-ratio: 4 / 3;
+    background: #eee;
+  }
+  .origin {
+    color: #6b5c4c;
+  }
+  @media (max-width: 640px) {
+    .breed {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

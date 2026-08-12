@@ -1,0 +1,70 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout title="Новая порода">
+  <h1>Новая порода</h1>
+  <form id="breed-form" class="field-form">
+    <label>
+      Название
+      <input type="text" name="name" required />
+    </label>
+    <label>
+      Страна происхождения
+      <input type="text" name="originCountry" required />
+    </label>
+    <label>
+      Описание
+      <textarea name="description" rows="4" required></textarea>
+    </label>
+    <label>
+      Ключевые характеристики
+      <textarea name="characteristics" rows="3" required></textarea>
+    </label>
+    <label>
+      Ссылка на фото (URL)
+      <input type="url" name="photoUrl" required />
+    </label>
+    <p id="form-error" class="error" hidden></p>
+    <div class="actions">
+      <button class="btn primary" type="submit">Создать</button>
+      <a class="btn" href="/admin">Отмена</a>
+    </div>
+  </form>
+</Layout>
+
+<style>
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+</style>
+
+<script>
+  import { requireAuth, adminCreateBreed } from '../../lib/adminClient';
+
+  requireAuth();
+
+  const form = document.getElementById('breed-form') as HTMLFormElement;
+  const errorEl = document.getElementById('form-error') as HTMLParagraphElement;
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    errorEl.hidden = true;
+    const data = new FormData(form);
+
+    try {
+      await adminCreateBreed({
+        name: String(data.get('name') ?? ''),
+        originCountry: String(data.get('originCountry') ?? ''),
+        description: String(data.get('description') ?? ''),
+        characteristics: String(data.get('characteristics') ?? ''),
+        photoUrl: String(data.get('photoUrl') ?? ''),
+      });
+      window.location.href = '/admin';
+    } catch (error) {
+      errorEl.textContent = error instanceof Error ? error.message : 'Ошибка сохранения';
+      errorEl.hidden = false;
+    }
+  });
+</script>

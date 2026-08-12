@@ -1,0 +1,95 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+
+const { id } = Astro.params;
+---
+
+<Layout title="Редактирование породы">
+  <h1>Редактирование породы</h1>
+  <form id="breed-form" class="field-form" data-breed-id={id}>
+    <label>
+      Название
+      <input type="text" name="name" required />
+    </label>
+    <label>
+      Страна происхождения
+      <input type="text" name="originCountry" required />
+    </label>
+    <label>
+      Описание
+      <textarea name="description" rows="4" required></textarea>
+    </label>
+    <label>
+      Ключевые характеристики
+      <textarea name="characteristics" rows="3" required></textarea>
+    </label>
+    <label>
+      Ссылка на фото (URL)
+      <input type="url" name="photoUrl" required />
+    </label>
+    <p id="form-error" class="error" hidden></p>
+    <div class="actions">
+      <button class="btn primary" type="submit">Сохранить</button>
+      <a class="btn" href="/admin">Отмена</a>
+    </div>
+  </form>
+</Layout>
+
+<style>
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+</style>
+
+<script>
+  import { requireAuth, adminUpdateBreed } from '../../../lib/adminClient';
+  import { fetchBreed } from '../../../lib/api';
+
+  requireAuth();
+
+  const form = document.getElementById('breed-form') as HTMLFormElement;
+  const errorEl = document.getElementById('form-error') as HTMLParagraphElement;
+  const breedId = form.dataset.breedId as string;
+
+  async function load() {
+    try {
+      const breed = await fetchBreed(breedId);
+      if (!breed) {
+        errorEl.textContent = 'Порода не найдена';
+        errorEl.hidden = false;
+        return;
+      }
+      (form.elements.namedItem('name') as HTMLInputElement).value = breed.name;
+      (form.elements.namedItem('originCountry') as HTMLInputElement).value = breed.originCountry;
+      (form.elements.namedItem('description') as HTMLTextAreaElement).value = breed.description;
+      (form.elements.namedItem('characteristics') as HTMLTextAreaElement).value = breed.characteristics;
+      (form.elements.namedItem('photoUrl') as HTMLInputElement).value = breed.photoUrl;
+    } catch {
+      errorEl.textContent = 'Не удалось загрузить породу';
+      errorEl.hidden = false;
+    }
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    errorEl.hidden = true;
+    const data = new FormData(form);
+
+    try {
+      await adminUpdateBreed(breedId, {
+        name: String(data.get('name') ?? ''),
+        originCountry: String(data.get('originCountry') ?? ''),
+        description: String(data.get('description') ?? ''),
+        characteristics: String(data.get('characteristics') ?? ''),
+        photoUrl: String(data.get('photoUrl') ?? ''),
+      });
+      window.location.href = '/admin';
+    } catch (error) {
+      errorEl.textContent = error instanceof Error ? error.message : 'Ошибка сохранения';
+      errorEl.hidden = false;
+    }
+  });
+
+  load();
+</script>

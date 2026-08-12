@@ -1,0 +1,131 @@
+---
+import Layout from '../../layouts/Layout.astro';
+---
+
+<Layout title="Админка">
+  <div class="admin-header">
+    <h1>Управление породами</h1>
+    <div class="actions">
+      <a class="btn primary" href="/admin/new">+ Добавить породу</a>
+      <button class="btn" id="logout-btn" type="button">Выйти</button>
+    </div>
+  </div>
+
+  <p id="load-error" class="error" hidden></p>
+  <table id="breeds-table">
+    <thead>
+      <tr>
+        <th>Фото</th>
+        <th>Название</th>
+        <th>Страна</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="breeds-body"></tbody>
+  </table>
+</Layout>
+
+<style>
+  .admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1.5rem;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 0.6rem 0.5rem;
+    border-bottom: 1px solid #e4dccf;
+  }
+  td img {
+    width: 56px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #eee;
+  }
+  td.row-actions {
+    display: flex;
+    gap: 0.5rem;
+  }
+</style>
+
+<script>
+  import { requireAuth, adminListBreeds, adminDeleteBreed, clearToken } from '../../lib/adminClient';
+
+  requireAuth();
+
+  const body = document.getElementById('breeds-body') as HTMLTableSectionElement;
+  const errorEl = document.getElementById('load-error') as HTMLParagraphElement;
+  const logoutBtn = document.getElementById('logout-btn') as HTMLButtonElement;
+
+  logoutBtn.addEventListener('click', () => {
+    clearToken();
+    window.location.href = '/admin/login';
+  });
+
+  async function render() {
+    try {
+      const breeds = await adminListBreeds();
+      body.innerHTML = '';
+      for (const breed of breeds) {
+        const tr = document.createElement('tr');
+
+        const photoTd = document.createElement('td');
+        const img = document.createElement('img');
+        img.src = breed.photoUrl;
+        img.alt = breed.name;
+        photoTd.appendChild(img);
+
+        const nameTd = document.createElement('td');
+        nameTd.textContent = breed.name;
+
+        const originTd = document.createElement('td');
+        originTd.textContent = breed.originCountry;
+
+        const actionsTd = document.createElement('td');
+        actionsTd.className = 'row-actions';
+
+        const editLink = document.createElement('a');
+        editLink.className = 'btn';
+        editLink.href = `/admin/${breed.id}/edit`;
+        editLink.textContent = 'Редактировать';
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'btn danger';
+        deleteBtn.type = 'button';
+        deleteBtn.textContent = 'Удалить';
+        deleteBtn.addEventListener('click', async () => {
+          if (!confirm(`Удалить породу «${breed.name}»?`)) return;
+          try {
+            await adminDeleteBreed(breed.id);
+            await render();
+          } catch (error) {
+            errorEl.textContent = error instanceof Error ? error.message : 'Ошибка удаления';
+            errorEl.hidden = false;
+          }
+        });
+
+        actionsTd.append(editLink, deleteBtn);
+        tr.append(photoTd, nameTd, originTd, actionsTd);
+        body.appendChild(tr);
+      }
+    } catch (error) {
+      errorEl.textContent = error instanceof Error ? error.message : 'Ошибка загрузки';
+      errorEl.hidden = false;
+    }
+  }
+
+  render();
+</script>
