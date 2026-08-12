@@ -1,0 +1,9 @@
+{
+  "name": "cats-catalog",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cats catalog monorepo (backend + frontend) — dev orchestration",
+  "scripts": {
+    "dev": "node scripts/dev.mjs"
+  }
+}
