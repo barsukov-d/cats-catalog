@@ -1,0 +1,124 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} — Каталог пород кошек</title>
+    <style is:global>
+      :root {
+        color-scheme: light;
+        font-family: system-ui, sans-serif;
+      }
+      body {
+        margin: 0;
+        background: #faf7f2;
+        color: #2b2320;
+      }
+      a {
+        color: inherit;
+      }
+      .container {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 1.5rem;
+      }
+      header.site {
+        border-bottom: 1px solid #e4dccf;
+        background: #fff;
+      }
+      header.site nav {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 1rem 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      header.site a.brand {
+        font-weight: 700;
+        font-size: 1.1rem;
+        text-decoration: none;
+      }
+      header.site .links {
+        display: flex;
+        gap: 1rem;
+        font-size: 0.95rem;
+      }
+      header.site .links a {
+        text-decoration: none;
+        color: #6b5c4c;
+      }
+      header.site .links a:hover {
+        color: #2b2320;
+      }
+      .btn {
+        display: inline-block;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        border: 1px solid #c9bba3;
+        background: #fff;
+        color: #2b2320;
+        text-decoration: none;
+        cursor: pointer;
+        font-size: 0.95rem;
+      }
+      .btn.primary {
+        background: #b5651d;
+        border-color: #b5651d;
+        color: #fff;
+      }
+      .btn.danger {
+        background: #a13a2c;
+        border-color: #a13a2c;
+        color: #fff;
+      }
+      form.field-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+        max-width: 560px;
+      }
+      form.field-form label {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        font-size: 0.9rem;
+        color: #4a3f34;
+      }
+      form.field-form input,
+      form.field-form textarea {
+        padding: 0.5rem 0.6rem;
+        border-radius: 6px;
+        border: 1px solid #c9bba3;
+        font: inherit;
+      }
+      .error {
+        color: #a13a2c;
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site">
+      <nav>
+        <a class="brand" href="/">🐈 Каталог пород кошек</a>
+        <div class="links">
+          <a href="/">Каталог</a>
+          <a href="/admin">Админка</a>
+        </div>
+      </nav>
+    </header>
+    <main class="container">
+      <slot />
+    </main>
+  </body>
+</html>
