@@ -42,10 +42,10 @@ try {
   .card {
     display: flex;
     flex-direction: column;
-    border: 1px solid #e4dccf;
+    border: 1px solid var(--border);
     border-radius: 10px;
     overflow: hidden;
-    background: #fff;
+    background: var(--surface);
     text-decoration: none;
     color: inherit;
     transition: box-shadow 0.15s ease;
@@ -57,7 +57,7 @@ try {
     width: 100%;
     aspect-ratio: 4 / 3;
     object-fit: cover;
-    background: #eee;
+    background: var(--placeholder);
   }
   .card-body {
     padding: 0.75rem 1rem;
@@ -68,7 +68,7 @@ try {
   }
   .origin {
     margin: 0;
-    color: #6b5c4c;
+    color: var(--text-muted);
     font-size: 0.9rem;
   }
 </style>

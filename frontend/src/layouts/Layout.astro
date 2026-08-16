@@ -17,11 +17,34 @@ const { title } = Astro.props;
       :root {
         color-scheme: light;
         font-family: system-ui, sans-serif;
+        --bg: #faf7f2;
+        --text: #2b2320;
+        --text-muted: #6b5c4c;
+        --text-muted-strong: #4a3f34;
+        --surface: #fff;
+        --border: #e4dccf;
+        --border-strong: #c9bba3;
+        --placeholder: #eee;
+        --accent: #b5651d;
+        --danger: #a13a2c;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --bg: #1c1815;
+        --text: #f0e9df;
+        --text-muted: #b8a894;
+        --text-muted-strong: #d8cbb8;
+        --surface: #2a2420;
+        --border: #453b31;
+        --border-strong: #5a4d3f;
+        --placeholder: #3a332c;
+        --accent: #d98a45;
+        --danger: #d9614f;
       }
       body {
         margin: 0;
-        background: #faf7f2;
-        color: #2b2320;
+        background: var(--bg);
+        color: var(--text);
       }
       a {
         color: inherit;
@@ -32,8 +55,8 @@ const { title } = Astro.props;
         padding: 1.5rem;
       }
       header.site {
-        border-bottom: 1px solid #e4dccf;
-        background: #fff;
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
       }
       header.site nav {
         max-width: 960px;
@@ -51,34 +74,40 @@ const { title } = Astro.props;
       header.site .links {
         display: flex;
         gap: 1rem;
+        align-items: center;
         font-size: 0.95rem;
       }
       header.site .links a {
         text-decoration: none;
-        color: #6b5c4c;
+        color: var(--text-muted);
       }
       header.site .links a:hover {
-        color: #2b2320;
+        color: var(--text);
+      }
+      #theme-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
       }
       .btn {
         display: inline-block;
         padding: 0.5rem 1rem;
         border-radius: 6px;
-        border: 1px solid #c9bba3;
-        background: #fff;
-        color: #2b2320;
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--text);
         text-decoration: none;
         cursor: pointer;
         font-size: 0.95rem;
       }
       .btn.primary {
-        background: #b5651d;
-        border-color: #b5651d;
+        background: var(--accent);
+        border-color: var(--accent);
         color: #fff;
       }
       .btn.danger {
-        background: #a13a2c;
-        border-color: #a13a2c;
+        background: var(--danger);
+        border-color: var(--danger);
         color: #fff;
       }
       form.field-form {
@@ -92,17 +121,19 @@ const { title } = Astro.props;
         flex-direction: column;
         gap: 0.3rem;
         font-size: 0.9rem;
-        color: #4a3f34;
+        color: var(--text-muted-strong);
       }
       form.field-form input,
       form.field-form textarea {
         padding: 0.5rem 0.6rem;
         border-radius: 6px;
-        border: 1px solid #c9bba3;
+        border: 1px solid var(--border-strong);
+        background: var(--surface);
+        color: var(--text);
         font: inherit;
       }
       .error {
-        color: #a13a2c;
+        color: var(--danger);
         font-size: 0.9rem;
       }
     </style>
@@ -114,11 +145,34 @@ const { title } = Astro.props;
         <div class="links">
           <a href="/">Каталог</a>
           <a href="/admin">Админка</a>
+          <button id="theme-toggle" class="btn" type="button" aria-label="Переключить тему">
+            <span id="theme-toggle-icon">🌙</span>
+            <span id="theme-toggle-label">Тёмная тема</span>
+          </button>
         </div>
       </nav>
     </header>
     <main class="container">
       <slot />
     </main>
+    <script>
+      const root = document.documentElement;
+      const toggle = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-toggle-icon');
+      const label = document.getElementById('theme-toggle-label');
+
+      function applyThemeLabel() {
+        const isDark = root.dataset.theme === 'dark';
+        if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+        if (label) label.textContent = isDark ? 'Светлая тема' : 'Тёмная тема';
+      }
+
+      toggle?.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        applyThemeLabel();
+      });
+
+      applyThemeLabel();
+    </script>
   </body>
 </html>

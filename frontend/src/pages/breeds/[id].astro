@@ -8,28 +8,40 @@ if (!id) {
   return Astro.redirect('/404');
 }
 
-const breed = await fetchBreed(id);
+let breed = null;
+let loadError = false;
 
-if (!breed) {
+try {
+  breed = await fetchBreed(id);
+} catch {
+  loadError = true;
+}
+
+if (!loadError && !breed) {
   return new Response(null, { status: 404, statusText: 'Not Found' });
 }
 ---
 
-<Layout title={breed.name}>
+<Layout title={breed ? breed.name : 'Порода кошек'}>
   <a class="back" href="/">&larr; К каталогу</a>
-  <article class="breed">
-    <img src={breed.photoUrl} alt={breed.name} />
-    <div class="info">
-      <h1>{breed.name}</h1>
-      <p class="origin">Страна происхождения: {breed.originCountry}</p>
 
-      <h2>Описание</h2>
-      <p>{breed.description}</p>
+  {loadError && <p class="error">Не удалось загрузить данные о породе. Попробуйте позже.</p>}
 
-      <h2>Характеристики</h2>
-      <p>{breed.characteristics}</p>
-    </div>
-  </article>
+  {breed && (
+    <article class="breed">
+      <img src={breed.photoUrl} alt={breed.name} />
+      <div class="info">
+        <h1>{breed.name}</h1>
+        <p class="origin">Страна происхождения: {breed.originCountry}</p>
+
+        <h2>Описание</h2>
+        <p>{breed.description}</p>
+
+        <h2>Характеристики</h2>
+        <p>{breed.characteristics}</p>
+      </div>
+    </article>
+  )}
 </Layout>
 
 <style>
@@ -37,7 +49,7 @@ if (!breed) {
     display: inline-block;
     margin-bottom: 1rem;
     text-decoration: none;
-    color: #6b5c4c;
+    color: var(--text-muted);
   }
   .breed {
     display: grid;
@@ -49,10 +61,10 @@ if (!breed) {
     border-radius: 10px;
     object-fit: cover;
     aspect-ratio: 4 / 3;
-    background: #eee;
+    background: var(--placeholder);
   }
   .origin {
-    color: #6b5c4c;
+    color: var(--text-muted);
   }
   @media (max-width: 640px) {
     .breed {

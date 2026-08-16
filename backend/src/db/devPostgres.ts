@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import EmbeddedPostgres from "embedded-postgres";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,9 +7,10 @@ import { config } from "../config.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const url = new URL(config.databaseUrl);
 const databaseName = url.pathname.replace(/^\//, "") || "cats_catalog";
+const databaseDir = path.join(__dirname, "..", "..", ".pgdata");
 
 const pg = new EmbeddedPostgres({
-  databaseDir: path.join(__dirname, "..", "..", ".pgdata"),
+  databaseDir,
   user: url.username || "postgres",
   password: url.password || "postgres",
   port: Number(url.port) || 5433,
@@ -16,7 +18,11 @@ const pg = new EmbeddedPostgres({
 });
 
 async function main() {
-  await pg.initialise();
+  // initialise() runs initdb, which fails if the data directory already
+  // holds a cluster from a previous run — only call it the first time.
+  if (!existsSync(path.join(databaseDir, "PG_VERSION"))) {
+    await pg.initialise();
+  }
   await pg.start();
   await pg.createDatabase(databaseName).catch(() => {
     // database already exists
